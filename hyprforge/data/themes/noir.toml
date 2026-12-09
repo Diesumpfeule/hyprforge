@@ -1,0 +1,27 @@
+label = "Noir (black & white)"
+dark = true
+ansi = ["#1a1a1a", "#c8c8c8", "#b0b0b0", "#d8d8d8", "#9a9a9a", "#bdbdbd", "#a8a8a8", "#8a8a8a", "#333333", "#e0e0e0", "#cfcfcf", "#f0f0f0", "#b8b8b8", "#d6d6d6", "#c4c4c4", "#ffffff"]
+
+[colors]
+crust = "#000000"
+mantle = "#050505"
+base = "#000000"
+surface = "#111111"
+surface2 = "#2a2a2a"
+overlay = "#5c5c5c"
+text = "#ffffff"
+subtext = "#b0b0b0"
+accent = "#ffffff"
+accent2 = "#8c8c8c"
+red = "#e6e6e6"
+green = "#bdbdbd"
+yellow = "#d9d9d9"
+orange = "#cccccc"
+blue = "#a6a6a6"
+magenta = "#c2c2c2"
+cyan = "#b3b3b3"
+
+[style]
+radius = 10
+layout = "glass"
+wallpaper = "plain"

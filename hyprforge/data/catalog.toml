@@ -1,0 +1,1119 @@
+# hyprforge app catalogue
+#
+# Source priority: 1. Fedora repos  2. RPM Fusion / COPR / vendor RPM repo  3. Flatpak.
+# Flatpak only where there is no maintained RPM – the installer marks those [Flatpak].
+#
+# Fields per item:
+#   id        unique name (stored in your profile)
+#   label     display name
+#   desc      short description
+#   default   ticked by default?
+#   locked    always installed, can't be unticked (base desktop)
+#   dnf       Fedora packages
+#   flatpak   Flathub IDs
+#   copr      COPR repo enabled first
+#   needs     other items pulled in automatically (e.g. rpmfusion)
+#   pre/post  commands before/after ({user}, {fedora}, {app} are replaced)
+#   when      "amd" | "laptop" | "bluetooth" – only suggested when detected
+#
+# Your own items: create ~/.config/hyprforge/catalog.toml with the same structure;
+# groups with the same id are merged.
+
+[[group]]
+id = "system"
+label = "System"
+
+  [[group.items]]
+  id = "dnf-defaultyes"
+  label = "Enter = yes in dnf"
+  desc = "[y/N] becomes [Y/n]: Enter confirms (also when removing – read before you press it)"
+  default = true
+  pre = ["sudo dnf config-manager setopt defaultyes=True"]
+
+  [[group.items]]
+  id = "dnf-speed"
+  label = "Faster downloads (dnf)"
+  desc = "10 parallel downloads instead of 3"
+  default = true
+  pre = ["sudo dnf config-manager setopt max_parallel_downloads=10"]
+
+  [[group.items]]
+  id = "rpmfusion"
+  label = "RPM Fusion (free + nonfree)"
+  desc = "Needed for Steam, Discord, codecs and AMD video acceleration"
+  default = true
+  pre = [
+    "curl -fsSL -o /tmp/rpmfusion-free.rpm https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{fedora}.noarch.rpm",
+    "curl -fsSL -o /tmp/rpmfusion-nonfree.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{fedora}.noarch.rpm",
+    "sudo dnf install -y /tmp/rpmfusion-free.rpm /tmp/rpmfusion-nonfree.rpm",
+    "sudo dnf config-manager setopt rpmfusion-free-updates-testing.enabled=0 rpmfusion-nonfree-updates-testing.enabled=0 || true",
+  ]
+
+  [[group.items]]
+  id = "flathub"
+  label = "Flathub"
+  desc = "Only for apps without an RPM – pulled in automatically when you pick one"
+  default = false
+  dnf = ["flatpak"]
+  post = ["sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"]
+
+  [[group.items]]
+  id = "codecs"
+  label = "Multimedia codecs"
+  desc = "Full ffmpeg instead of ffmpeg-free (videos, streams, OBS)"
+  default = true
+  needs = ["rpmfusion"]
+  post = ["sudo dnf swap -y --allowerasing ffmpeg-free ffmpeg"]
+
+  [[group.items]]
+  id = "amd-video"
+  label = "AMD video acceleration"
+  desc = "Mesa freeworld: hardware decoding of H.264/H.265 on AMD"
+  default = true
+  when = "amd"
+  needs = ["rpmfusion"]
+  dnf = ["vulkan-tools", "libva-utils"]
+  post = [
+    "sudo dnf swap -y --allowerasing mesa-va-drivers mesa-va-drivers-freeworld",
+    "sudo dnf swap -y --allowerasing mesa-va-drivers.i686 mesa-va-drivers-freeworld.i686 || true",
+  ]
+
+  [[group.items]]
+  id = "firmware"
+  label = "Firmware updates (fwupd)"
+  desc = "BIOS/SSD/peripheral updates via fwupdmgr"
+  default = true
+  dnf = ["fwupd"]
+
+  [[group.items]]
+  id = "timeshift"
+  label = "Timeshift"
+  desc = "System snapshots – roll back a broken update in minutes"
+  default = false
+  dnf = ["timeshift"]
+
+  [[group.items]]
+  id = "bluetooth"
+  label = "Bluetooth"
+  desc = "Enable the service + Blueman as a fallback GUI"
+  default = true
+  when = "bluetooth"
+  dnf = ["blueman", "bluez"]
+  post = ["sudo systemctl enable --now bluetooth"]
+
+  [[group.items]]
+  id = "cleanup-tools"
+  label = "Cleanup tools (BleachBit, ncdu)"
+  desc = "BleachBit clears caches and app leftovers · ncdu shows what fills your disk – both in Settings → Cleanup"
+  default = false
+  dnf = ["bleachbit", "ncdu"]
+
+[[group]]
+id = "desktop"
+label = "Desktop"
+
+  [[group.items]]
+  id = "core"
+  label = "Hyprland base"
+  desc = "Hyprland (COPR nett00n/hyprland – Fedora has no own package), hyprlock, hypridle, hyprpaper, Waybar, Rofi, Mako, screenshots, clipboard, audio/Wi-Fi/BT tools"
+  locked = true
+  default = true
+  copr = "nett00n/hyprland"
+  dnf = [
+    "hyprland", "hyprlock", "hypridle", "hyprpaper", "hyprpolkitagent", "hyprland-guiutils", "hyprshutdown",
+    "xdg-desktop-portal-hyprland", "xdg-desktop-portal-gtk", "qt6-qtwayland", "qt5-qtwayland",
+    "waybar", "rofi", "mako", "wvkbd", "libnotify",
+    "grim", "slurp", "swappy", "wl-clipboard", "cliphist", "brightnessctl", "playerctl",
+    "pavucontrol", "pulseaudio-utils", "NetworkManager-tui", "network-manager-applet", "gammastep",
+    "xdg-terminal-exec", "gtk-layer-shell", "python3-gobject", "python3-cairo", "lxqt-policykit", "xrandr",
+    "exfatprogs", "dosfstools", "lua",
+    "papirus-icon-theme", "adw-gtk3-theme", "librsvg2", "librsvg2-tools",
+    "google-noto-emoji-fonts", "jetbrains-mono-fonts-all", "fontconfig",
+    "zsh", "zsh-autosuggestions", "zsh-syntax-highlighting", "fzf", "zoxide",
+    "git", "curl", "unzip", "tar", "xz", "btop", "fastfetch",
+    "python3-textual", "python3-jinja2",
+  ]
+
+  [[group.items]]
+  id = "mpvpaper"
+  label = "Animated wallpapers (mpvpaper)"
+  desc = "Plays videos/GIFs as wallpaper, paused while a fullscreen window covers it (Settings → Wallpapers)"
+  default = false
+  copr = "nett00n/hyprland"
+  dnf = ["mpvpaper", "mpv"]
+
+  [[group.items]]
+  id = "files"
+  label = "Thunar file manager"
+  desc = "With archive plugin, thumbnails and network drives"
+  default = true
+  dnf = ["Thunar", "thunar-archive-plugin", "thunar-volman", "file-roller", "tumbler", "gvfs", "gvfs-smb", "gvfs-mtp",
+         "exo", "xdg-terminal-exec"]
+
+  [[group.items]]
+  id = "viewers"
+  label = "Image & video viewers"
+  desc = "imv (images), mpv (videos), zathura (PDF)"
+  default = true
+  dnf = ["imv", "mpv", "zathura", "zathura-pdf-mupdf"]
+
+  [[group.items]]
+  id = "cli-basics"
+  label = "Terminal tools"
+  desc = "neovim, ripgrep, fd, bat, tldr"
+  default = true
+  dnf = ["neovim", "ripgrep", "fd-find", "bat", "tealdeer"]
+
+  [[group.items]]
+  id = "cava"
+  label = "cava"
+  desc = "Audio visualiser in the terminal – themed"
+  default = true
+  dnf = ["cava"]
+
+[[group]]
+id = "gaming"
+label = "Gaming"
+
+  [[group.items]]
+  id = "steam"
+  label = "Steam"
+  desc = "RPM from RPM Fusion (not Flatpak) – incl. Proton and controller rules"
+  default = true
+  needs = ["rpmfusion"]
+  dnf = ["steam", "steam-devices"]
+
+  [[group.items]]
+  id = "gamemode"
+  label = "GameMode + MangoHud"
+  desc = "Performance mode + FPS overlay (Steam launch option: gamemoderun mangohud %command%)"
+  default = true
+  dnf = ["gamemode", "mangohud", "mangohud.i686", "goverlay"]
+  post = ["sudo usermod -aG gamemode {user} || true"]
+
+  [[group.items]]
+  id = "protontricks"
+  label = "Protontricks"
+  desc = "Winetricks for Proton games (fixes, DLLs, fonts)"
+  default = true
+  dnf = ["protontricks"]
+
+  [[group.items]]
+  id = "protonplus"
+  label = "ProtonPlus"
+  desc = "Proton-GE & co. in one click (COPR wehagy/protonplus)"
+  default = true
+  copr = "wehagy/protonplus"
+  dnf = ["protonplus"]
+
+  [[group.items]]
+  id = "prism"
+  label = "Prism Launcher"
+  desc = "Minecraft with modpacks [Flatpak] (the COPR build did not work)"
+  default = true
+  needs = ["flathub"]
+  flatpak = ["org.prismlauncher.PrismLauncher"]
+
+  [[group.items]]
+  id = "heroic"
+  label = "Heroic Games Launcher"
+  desc = "Epic, GOG, Amazon – official RPM from GitHub (notifies about updates itself)"
+  default = true
+  post = ["url=$(curl -fsSL https://api.github.com/repos/Heroic-Games-Launcher/HeroicGamesLauncher/releases/latest | grep -o 'https://[^\"]*x86_64\\.rpm' | head -1) && [ -n \"$url\" ] && sudo dnf install -y \"$url\""]
+
+  [[group.items]]
+  id = "discord"
+  label = "Discord"
+  desc = "RPM from RPM Fusion nonfree"
+  default = true
+  needs = ["rpmfusion"]
+  dnf = ["discord"]
+
+  [[group.items]]
+  id = "vesktop"
+  label = "Vesktop"
+  desc = "Discord client with working screen share on Wayland/Hyprland [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["dev.vencord.Vesktop"]
+
+  [[group.items]]
+  id = "lutris"
+  label = "Lutris"
+  desc = "Battle.net, emulators, old Windows games"
+  default = false
+  dnf = ["lutris"]
+
+  [[group.items]]
+  id = "bottles"
+  label = "Bottles"
+  desc = "Windows programs in separate Wine prefixes"
+  default = false
+  dnf = ["bottles"]
+
+  [[group.items]]
+  id = "wine"
+  label = "Wine + Winetricks"
+  desc = "Run Windows programs directly (wine program.exe), 32 and 64 bit; winetricks adds DLLs and fonts"
+  default = false
+  dnf = ["wine", "winetricks"]
+
+  [[group.items]]
+  id = "gamescope"
+  label = "Gamescope"
+  desc = "Micro-compositor for games (upscaling, HDR, fixed resolution)"
+  default = false
+  dnf = ["gamescope"]
+
+  [[group.items]]
+  id = "corectrl"
+  label = "CoreCtrl"
+  desc = "AMD GPU fan curves, clocks, power profiles"
+  default = false
+  when = "amd"
+  dnf = ["corectrl"]
+
+  [[group.items]]
+  id = "retroarch"
+  label = "RetroArch"
+  desc = "Emulator frontend for retro consoles"
+  default = false
+  dnf = ["retroarch"]
+
+  [[group.items]]
+  id = "protonup"
+  label = "ProtonUp-Qt"
+  desc = "Alternative to ProtonPlus"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["net.davidotek.pupgui2"]
+
+  [[group.items]]
+  id = "dolphin"
+  label = "Dolphin"
+  desc = "GameCube & Wii emulator"
+  default = false
+  dnf = ["dolphin-emu"]
+
+  [[group.items]]
+  id = "pcsx2"
+  label = "PCSX2"
+  desc = "PlayStation 2 emulator (no Fedora RPM) [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["net.pcsx2.PCSX2"]
+
+  [[group.items]]
+  id = "ruffle"
+  label = "Ruffle"
+  desc = "Flash Player emulator – old SWF games, safely [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["rs.ruffle.Ruffle"]
+
+  [[group.items]]
+  id = "gale"
+  label = "Gale"
+  desc = "Mod manager for every Thunderstore game (Lethal Company, Valheim, Risk of Rain 2 …) – the developer's own Flatpak, updates with the system"
+  default = false
+  needs = ["flathub"]
+  post = ["sudo flatpak install -y --noninteractive https://kesomannen.com/com.kesomannen.gale.flatpakref || true"]
+
+  [[group.items]]
+  id = "limo"
+  label = "Limo"
+  desc = "General mod manager for almost any game, LOOT built in for Skyrim/Fallout [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["io.github.limo_app.limo"]
+
+  [[group.items]]
+  id = "openrgb"
+  label = "OpenRGB"
+  desc = "RGB lighting for mainboard, RAM, GPU, peripherals"
+  default = false
+  dnf = ["openrgb"]
+
+[[group]]
+id = "foss-games"
+label = "Free games"
+
+  [[group.items]]
+  id = "0ad"
+  label = "0 A.D."
+  desc = "Historical real-time strategy (Age of Empires style)"
+  default = false
+  dnf = ["0ad"]
+
+  [[group.items]]
+  id = "openra"
+  label = "OpenRA"
+  desc = "Command & Conquer, Red Alert and Dune 2000 remade, online play [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["net.openra.OpenRA"]
+
+  [[group.items]]
+  id = "wesnoth"
+  label = "Battle for Wesnoth"
+  desc = "Turn-based fantasy strategy with long campaigns"
+  default = false
+  dnf = ["wesnoth"]
+
+  [[group.items]]
+  id = "warzone2100"
+  label = "Warzone 2100"
+  desc = "Post-apocalyptic real-time strategy"
+  default = false
+  dnf = ["warzone2100"]
+
+  [[group.items]]
+  id = "freeciv"
+  label = "Freeciv"
+  desc = "Civilization-style empire building"
+  default = false
+  dnf = ["freeciv"]
+
+  [[group.items]]
+  id = "openttd"
+  label = "OpenTTD"
+  desc = "Transport tycoon: trains, ships, planes, cities"
+  default = false
+  dnf = ["openttd"]
+
+  [[group.items]]
+  id = "mindustry"
+  label = "Mindustry"
+  desc = "Factory building meets tower defence [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["com.github.Anuken.Mindustry"]
+
+  [[group.items]]
+  id = "luanti"
+  label = "Luanti"
+  desc = "Voxel sandbox (formerly Minetest) – Minecraft-like, with thousands of mods [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["org.luanti.luanti"]
+
+  [[group.items]]
+  id = "veloren"
+  label = "Veloren"
+  desc = "Multiplayer voxel RPG – explore, fight, build [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["net.veloren.veloren"]
+
+  [[group.items]]
+  id = "xonotic"
+  label = "Xonotic"
+  desc = "Fast arena shooter (Quake style) [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["org.xonotic.Xonotic"]
+
+  [[group.items]]
+  id = "supertuxkart"
+  label = "SuperTuxKart"
+  desc = "Kart racing with online multiplayer"
+  default = false
+  dnf = ["supertuxkart"]
+
+  [[group.items]]
+  id = "ddnet"
+  label = "DDraceNetwork"
+  desc = "Cooperative Teeworlds platformer, huge online community"
+  default = false
+  dnf = ["ddnet"]
+
+  [[group.items]]
+  id = "hedgewars"
+  label = "Hedgewars"
+  desc = "Worms-like turn-based artillery with hedgehogs"
+  default = false
+  dnf = ["hedgewars"]
+
+  [[group.items]]
+  id = "endless-sky"
+  label = "Endless Sky"
+  desc = "Space trading and combat (Escape Velocity style)"
+  default = false
+  dnf = ["endless-sky"]
+
+  [[group.items]]
+  id = "cataclysm"
+  label = "Cataclysm: Dark Days Ahead"
+  desc = "Deep survival roguelike (tiles version)"
+  default = false
+  dnf = ["cataclysm-dda"]
+
+  [[group.items]]
+  id = "shattered-pd"
+  label = "Shattered Pixel Dungeon"
+  desc = "Pixel-art roguelike dungeon crawler [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["com.shatteredpixel.shatteredpixeldungeon"]
+
+  [[group.items]]
+  id = "supertux"
+  label = "SuperTux"
+  desc = "Classic 2D jump'n'run"
+  default = false
+  dnf = ["supertux"]
+
+  [[group.items]]
+  id = "small-games"
+  label = "Small classics"
+  desc = "Neverball, X-Moto, Pingus, Frozen Bubble"
+  default = false
+  dnf = ["neverball", "xmoto", "pingus", "frozen-bubble"]
+
+[[group]]
+id = "browser"
+label = "Browser"
+
+  [[group.items]]
+  id = "firefox"
+  label = "Firefox"
+  desc = "Fedora default"
+  default = true
+  dnf = ["firefox"]
+
+  [[group.items]]
+  id = "brave"
+  label = "Brave"
+  desc = "Official Brave repo, with ad blocker"
+  default = false
+  pre = ["sudo dnf config-manager addrepo --overwrite --from-repofile=https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo"]
+  dnf = ["brave-browser"]
+
+  [[group.items]]
+  id = "librewolf"
+  label = "LibreWolf"
+  desc = "Privacy-focused Firefox, uBlock Origin built in (official repo)"
+  default = true
+  pre = ["curl -fsSL https://repo.librewolf.net/librewolf.repo | sudo tee /etc/yum.repos.d/librewolf.repo >/dev/null"]
+  dnf = ["librewolf"]
+
+  [[group.items]]
+  id = "wolfforge"
+  label = "wolfforge (LibreWolf overhaul)"
+  desc = "Your theme, layout, toolbar, ASCII start page, privacy levels and bookmarks for LibreWolf – follows the system theme"
+  default = true
+  needs = ["librewolf"]
+  post = ["d=$HOME/.local/share/wolfforge/src; if [ -d \"$d/.git\" ]; then git -C \"$d\" pull -q; else gh repo clone Diesumpfeule/wolfforge \"$d\" -- -q 2>/dev/null || git clone -q https://github.com/Diesumpfeule/wolfforge.git \"$d\"; fi && bash \"$d/install.sh\" --apply"]
+
+  [[group.items]]
+  id = "chromium"
+  label = "Chromium"
+  desc = "For sites that only work in Chrome"
+  default = false
+  dnf = ["chromium"]
+
+  [[group.items]]
+  id = "zen"
+  label = "Zen Browser"
+  desc = "Firefox-based, vertical tabs (no maintained RPM)"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["app.zen_browser.zen"]
+
+[[group]]
+id = "dev"
+label = "Dev"
+
+  [[group.items]]
+  id = "vscode"
+  label = "Visual Studio Code"
+  desc = "Official Microsoft repo"
+  default = true
+  pre = [
+    "sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc",
+    "printf '[code]\\nname=Visual Studio Code\\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\\nenabled=1\\ngpgcheck=1\\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc\\n' | sudo tee /etc/yum.repos.d/vscode.repo >/dev/null",
+  ]
+  dnf = ["code"]
+
+  [[group.items]]
+  id = "vscodium"
+  label = "VSCodium"
+  desc = "VS Code without Microsoft telemetry (official repo)"
+  default = false
+  pre = ["printf '[vscodium]\\nname=VSCodium\\nbaseurl=https://paulcarroty.gitlab.io/vscodium-deb-rpm-repo/rpms/\\nenabled=1\\ngpgcheck=1\\nrepo_gpgcheck=1\\ngpgkey=https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg\\nmetadata_expire=1h\\n' | sudo tee /etc/yum.repos.d/vscodium.repo >/dev/null"]
+  dnf = ["codium"]
+
+  [[group.items]]
+  id = "cmatrix"
+  label = "cmatrix"
+  desc = "The Matrix rain – used by the screensaver (Settings → Power & lock)"
+  default = false
+  dnf = ["cmatrix"]
+
+  [[group.items]]
+  id = "python-dev"
+  label = "Python"
+  desc = "pip, dev headers, ipython, Tkinter"
+  default = true
+  dnf = ["python3-pip", "python3-devel", "python3-ipython", "python3-tkinter"]
+
+  [[group.items]]
+  id = "uv"
+  label = "uv"
+  desc = "Very fast Python package & project manager (pip + venv in one)"
+  default = true
+  dnf = ["uv"]
+
+  [[group.items]]
+  id = "thonny"
+  label = "Thonny"
+  desc = "Python IDE for learning – step-by-step debugger, variables view"
+  default = false
+  dnf = ["thonny"]
+
+  [[group.items]]
+  id = "build-tools"
+  label = "Compilers & build tools"
+  desc = "gcc, make, cmake"
+  default = true
+  dnf = ["gcc", "gcc-c++", "make", "cmake"]
+
+  [[group.items]]
+  id = "containers"
+  label = "Podman"
+  desc = "Rootless containers (Docker compatible)"
+  default = true
+  dnf = ["podman", "podman-compose"]
+
+  [[group.items]]
+  id = "github-cli"
+  label = "GitHub CLI + tig"
+  desc = "gh, tig (Git in the terminal)"
+  default = true
+  dnf = ["gh", "tig"]
+
+  [[group.items]]
+  id = "node"
+  label = "Node.js"
+  desc = "nodejs + npm"
+  default = false
+  dnf = ["nodejs", "npm"]
+
+  [[group.items]]
+  id = "rust"
+  label = "Rust"
+  desc = "cargo + rustc"
+  default = false
+  dnf = ["cargo", "rust", "rustfmt"]
+
+  [[group.items]]
+  id = "tmux"
+  label = "tmux"
+  desc = "Terminal multiplexer"
+  default = true
+  dnf = ["tmux"]
+
+  [[group.items]]
+  id = "distrobox"
+  label = "Distrobox"
+  desc = "Other distros' tools in containers (Ubuntu, Arch, Kali …)"
+  default = true
+  dnf = ["distrobox"]
+  needs = ["containers"]
+
+  [[group.items]]
+  id = "opencode"
+  label = "opencode (AI coding agent)"
+  desc = "Open-source terminal AI agent (opencode.ai) · afterwards run opencode-setup <server>.ts.net to connect it to your home server's Ollama (needs Tailscale)"
+  default = false
+  dnf = ["curl", "jq"]
+  post = ["bash {app}/extras/opencode/install.sh"]
+
+[[group]]
+id = "it"
+label = "IT & Security"
+
+  [[group.items]]
+  id = "net-tools"
+  label = "Network tools"
+  desc = "nmap, tcpdump, dig, whois, traceroute, mtr, iperf3, nc"
+  default = true
+  dnf = ["nmap", "nmap-ncat", "tcpdump", "bind-utils", "whois", "traceroute", "mtr", "iperf3", "ethtool", "openssl"]
+
+  [[group.items]]
+  id = "wireshark"
+  label = "Wireshark"
+  desc = "Packet analysis (you are added to the wireshark group)"
+  default = true
+  dnf = ["wireshark"]
+  post = ["sudo usermod -aG wireshark {user}"]
+
+  [[group.items]]
+  id = "virt"
+  label = "Virtual machines (KVM)"
+  desc = "virt-manager + QEMU/KVM – perfect for a practice lab"
+  default = true
+  dnf = ["virt-manager", "qemu-kvm", "libvirt-daemon-kvm", "libvirt-daemon-config-network"]
+  post = [
+    "sudo usermod -aG libvirt {user}",
+    "sudo systemctl enable --now virtqemud.socket virtnetworkd.socket || sudo systemctl enable --now libvirtd",
+  ]
+
+  [[group.items]]
+  id = "tailscale"
+  label = "Tailscale"
+  desc = "Private VPN to your devices / home server"
+  default = false
+  pre = ["sudo dnf config-manager addrepo --overwrite --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo"]
+  dnf = ["tailscale"]
+  post = ["sudo systemctl enable --now tailscaled"]
+
+  [[group.items]]
+  id = "remote"
+  label = "Remmina"
+  desc = "RDP/VNC/SSH client"
+  default = false
+  dnf = ["remmina", "remmina-plugins-rdp", "remmina-plugins-vnc"]
+
+  [[group.items]]
+  id = "password-crack"
+  label = "Password audit tools"
+  desc = "john, hashcat (for your own systems / CTFs only)"
+  default = false
+  dnf = ["john", "hashcat"]
+
+  [[group.items]]
+  id = "keepassxc"
+  label = "KeePassXC"
+  desc = "Local password manager"
+  default = true
+  dnf = ["keepassxc"]
+
+  [[group.items]]
+  id = "scanners"
+  label = "Malware & rootkit scanners"
+  desc = "ClamAV, rkhunter, chkrootkit, Lynis – run them from Settings → Security (signatures ~300 MB)"
+  default = true
+  dnf = ["clamav", "clamav-freshclam", "rkhunter", "chkrootkit", "lynis", "usbutils"]
+  post = ["sudo freshclam --quiet || true", "sudo systemctl enable --now clamav-freshclam.service || true", "sudo rkhunter --propupd --quiet || true"]
+
+  [[group.items]]
+  id = "usbguard"
+  label = "USBGuard"
+  desc = "Blocks USB devices you haven't allowed – everything plugged in during install is allowed. Careful with new keyboards!"
+  default = false
+  dnf = ["usbguard"]
+  post = ["sudo sh -c 'usbguard generate-policy > /etc/usbguard/rules.conf' && sudo chmod 600 /etc/usbguard/rules.conf && sudo systemctl enable --now usbguard"]
+
+  [[group.items]]
+  id = "pentest"
+  label = "Pentest basics"
+  desc = "Hydra, Gobuster, Aircrack-ng – only on your own systems/labs"
+  default = false
+  dnf = ["hydra", "gobuster", "aircrack-ng"]
+
+  [[group.items]]
+  id = "kali-box"
+  label = "Kali container"
+  desc = "Kali Linux in a Distrobox – apt install any Kali tool, nothing touches Fedora"
+  default = false
+  needs = ["distrobox"]
+  post = ["distrobox create --yes --name kali --image docker.io/kalilinux/kali-rolling:latest || true"]
+
+  [[group.items]]
+  id = "ghidra"
+  label = "Ghidra"
+  desc = "Reverse engineering suite (community build) [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["org.ghidra_sre.Ghidra"]
+
+  [[group.items]]
+  id = "wireguard"
+  label = "WireGuard tools"
+  desc = "wg / wg-quick for your own VPN tunnels"
+  default = false
+  dnf = ["wireguard-tools"]
+
+[[group]]
+id = "osint"
+label = "OSINT"
+
+  [[group.items]]
+  id = "osint-basics"
+  label = "Metadata & lookup"
+  desc = "ExifTool (read photo/file metadata), mat2 (strip it), whois, dig"
+  default = false
+  dnf = ["perl-Image-ExifTool", "mat2", "whois", "bind-utils"]
+
+  [[group.items]]
+  id = "pipx"
+  label = "pipx"
+  desc = "Installs Python command-line tools each in its own sandbox (needed by the tools below)"
+  default = false
+  dnf = ["pipx"]
+
+  [[group.items]]
+  id = "sherlock"
+  label = "Sherlock"
+  desc = "Find a username across hundreds of sites (pipx: sherlock-project)"
+  default = false
+  needs = ["pipx"]
+  post = ["pipx install sherlock-project || pipx upgrade sherlock-project"]
+
+  [[group.items]]
+  id = "maigret"
+  label = "Maigret"
+  desc = "Username search with a report (HTML/PDF) – Sherlock on steroids (pipx)"
+  default = false
+  needs = ["pipx"]
+  post = ["pipx install maigret || pipx upgrade maigret"]
+
+  [[group.items]]
+  id = "holehe"
+  label = "Holehe"
+  desc = "Which sites an e-mail address is registered on (pipx)"
+  default = false
+  needs = ["pipx"]
+  post = ["pipx install holehe || pipx upgrade holehe"]
+
+  [[group.items]]
+  id = "osint-kali"
+  label = "OSINT pack (Kali container)"
+  desc = "SpiderFoot, theHarvester, Recon-ng, Metagoofil, Maltego – inside the Kali box, Fedora stays clean"
+  default = false
+  needs = ["kali-box"]
+  post = ["distrobox enter kali -- sh -c 'sudo apt-get update && sudo apt-get install -y spiderfoot theharvester recon-ng metagoofil maltego' || true"]
+
+[[group]]
+id = "vpn"
+label = "VPN & Tor"
+
+  [[group.items]]
+  id = "protonvpn"
+  label = "Proton VPN"
+  desc = "Official Proton VPN app from Proton's own repository – free plan without data limit"
+  default = false
+  pre = ["rpm -q protonvpn-stable-release >/dev/null 2>&1 || sudo dnf install -y https://repo.protonvpn.com/fedora-{fedora}-stable/protonvpn-stable-release/protonvpn-stable-release-1.0.5-1.noarch.rpm"]
+  dnf = ["proton-vpn-gtk-app", "libappindicator-gtk3"]
+
+  [[group.items]]
+  id = "mullvad"
+  label = "Mullvad VPN"
+  desc = "Official Mullvad app from Mullvad's own repository (paid, no account data needed)"
+  default = false
+  pre = ["sudo dnf config-manager addrepo --overwrite --from-repofile=https://repository.mullvad.net/rpm/stable/mullvad.repo"]
+  dnf = ["mullvad-vpn"]
+
+  [[group.items]]
+  id = "openvpn-nm"
+  label = "OpenVPN + WireGuard for NetworkManager"
+  desc = "Import .ovpn / .conf files from any VPN provider into the network menu"
+  default = false
+  dnf = ["NetworkManager-openvpn", "NetworkManager-openvpn-gnome", "wireguard-tools"]
+
+  [[group.items]]
+  id = "torbrowser"
+  label = "Tor Browser"
+  desc = "Browse over the Tor network (the launcher downloads and verifies the official Tor Browser)"
+  default = false
+  dnf = ["torbrowser-launcher"]
+
+  [[group.items]]
+  id = "tor"
+  label = "Tor service + torsocks"
+  desc = "Send any command-line program through Tor: torsocks curl …"
+  default = false
+  dnf = ["tor", "torsocks"]
+  post = ["sudo systemctl enable --now tor"]
+
+  [[group.items]]
+  id = "mullvad-browser"
+  label = "Mullvad Browser"
+  desc = "Tor Browser's privacy without the Tor network – for use with a VPN [Flatpak]"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["net.mullvad.MullvadBrowser"]
+
+[[group]]
+id = "media"
+label = "Media"
+
+  [[group.items]]
+  id = "obs"
+  label = "OBS Studio"
+  desc = "Recording and streaming (RPM, with full codecs)"
+  default = false
+  needs = ["codecs"]
+  dnf = ["obs-studio"]
+
+  [[group.items]]
+  id = "vlc"
+  label = "VLC"
+  desc = "Plays everything"
+  default = true
+  dnf = ["vlc"]
+
+  [[group.items]]
+  id = "kdenlive"
+  label = "Kdenlive"
+  desc = "Video editing"
+  default = false
+  dnf = ["kdenlive"]
+
+  [[group.items]]
+  id = "audacity"
+  label = "Audacity"
+  desc = "Audio editing"
+  default = false
+  dnf = ["audacity"]
+
+  [[group.items]]
+  id = "easyeffects"
+  label = "EasyEffects"
+  desc = "Equalizer, noise suppression for your mic, bass boost"
+  default = false
+  dnf = ["easyeffects"]
+
+  [[group.items]]
+  id = "libreoffice"
+  label = "LibreOffice"
+  desc = "Writer, Calc, Impress"
+  default = false
+  dnf = ["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"]
+
+  [[group.items]]
+  id = "onlyoffice"
+  label = "ONLYOFFICE"
+  desc = "Office in the Microsoft look – very good with .docx/.xlsx/.pptx [Flatpak] (its own RPM repo broke dnf updates in 2026)"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["org.onlyoffice.desktopeditors"]
+
+  [[group.items]]
+  id = "gimp"
+  label = "GIMP"
+  desc = "Image editing"
+  default = false
+  dnf = ["gimp"]
+
+  [[group.items]]
+  id = "inkscape"
+  label = "Inkscape"
+  desc = "Vector graphics (SVG, logos)"
+  default = false
+  dnf = ["inkscape"]
+
+  [[group.items]]
+  id = "krita"
+  label = "Krita"
+  desc = "Digital painting"
+  default = false
+  dnf = ["krita"]
+
+  [[group.items]]
+  id = "blender"
+  label = "Blender"
+  desc = "3D modelling, animation, rendering"
+  default = false
+  dnf = ["blender"]
+
+
+  [[group.items]]
+  id = "spotify"
+  label = "Spotify"
+  desc = "No official RPM"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["com.spotify.Client"]
+
+  [[group.items]]
+  id = "obsidian"
+  label = "Obsidian"
+  desc = "Markdown notes (no RPM)"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["md.obsidian.Obsidian"]
+
+  [[group.items]]
+  id = "thunderbird"
+  label = "Thunderbird"
+  desc = "Mail & calendar"
+  default = false
+  dnf = ["thunderbird"]
+
+  [[group.items]]
+  id = "qbittorrent"
+  label = "qBittorrent"
+  desc = "Torrents (Linux ISOs …)"
+  default = false
+  dnf = ["qbittorrent"]
+
+  [[group.items]]
+  id = "ytdlp"
+  label = "yt-dlp"
+  desc = "Download videos/audio from the terminal"
+  default = true
+  dnf = ["yt-dlp"]
+
+  [[group.items]]
+  id = "syncthing"
+  label = "Syncthing"
+  desc = "Sync folders between your devices, no cloud"
+  default = false
+  dnf = ["syncthing"]
+  post = ["systemctl --user enable --now syncthing.service || true"]
+
+  [[group.items]]
+  id = "archives"
+  label = "7-Zip + unrar"
+  desc = "Every archive format"
+  default = true
+  needs = ["rpmfusion"]
+  dnf = ["7zip", "unrar"]
+
+[[group]]
+id = "usb"
+label = "USB & SD"
+
+  [[group.items]]
+  id = "etcher"
+  label = "balenaEtcher"
+  desc = "Flash ISOs/images to USB & SD – official RPM from GitHub (re-run for updates)"
+  default = true
+  post = ["url=$(curl -fsSL https://api.github.com/repos/balena-io/etcher/releases/latest | grep -o 'https://[^\"]*x86_64\\.rpm' | head -1) && [ -n \"$url\" ] && sudo dnf install -y \"$url\""]
+
+  [[group.items]]
+  id = "rpi-imager"
+  label = "Raspberry Pi Imager"
+  desc = "Official Pi OS writer with Wi-Fi/SSH presets"
+  default = true
+  dnf = ["rpi-imager"]
+
+  [[group.items]]
+  id = "mediawriter"
+  label = "Fedora Media Writer"
+  desc = "Make a Fedora USB stick for the next reset"
+  default = false
+  dnf = ["mediawriter"]
+
+  [[group.items]]
+  id = "gparted"
+  label = "GParted"
+  desc = "Partition, format, resize drives"
+  default = true
+  dnf = ["gparted"]
+
+  [[group.items]]
+  id = "nwipe"
+  label = "Drive wiping (nwipe)"
+  desc = "Securely erase whole drives (DBAN-style) – Settings → Cleanup & drives has a safe quick/secure wipe too"
+  default = false
+  dnf = ["nwipe"]
+
+[[group]]
+id = "maker"
+label = "Maker"
+
+  [[group.items]]
+  id = "freecad"
+  label = "FreeCAD"
+  desc = "3D CAD (Inventor alternative)"
+  default = false
+  dnf = ["freecad"]
+
+  [[group.items]]
+  id = "kicad"
+  label = "KiCad"
+  desc = "Schematics and PCBs (cyberdeck electronics)"
+  default = false
+  dnf = ["kicad"]
+
+  [[group.items]]
+  id = "prusa-slicer"
+  label = "PrusaSlicer"
+  desc = "3D printing slicer (works for most printers)"
+  default = false
+  dnf = ["prusa-slicer"]
+
+[[group]]
+id = "bootlogin"
+label = "Boot & login"
+
+  [[group.items]]
+  id = "bootscreen"
+  label = "Themed boot screen (Plymouth)"
+  desc = "BIOS, ASCII, Wired, Classic or Minimal style in your theme colours (rebuilds initramfs once)"
+  default = true
+  dnf = ["plymouth-plugin-script", "librsvg2-tools"]
+
+  [[group.items]]
+  id = "tuigreet"
+  label = "tuigreet login (replaces SDDM)"
+  desc = "Keyboard-only text login with ASCII art in your theme colours"
+  default = true
+  dnf = ["greetd", "greetd-selinux", "tuigreet"]
+
+[[group]]
+id = "extras"
+label = "Own tools"
+
+  [[group.items]]
+  id = "cs2-translator"
+  label = "cs2translate (CS2 chat translator)"
+  desc = "Live chat translation overlay in your theme – starts and stops with CS2 (launch option -condebug)"
+  default = true
+  dnf = ["python3-tkinter", "gtk-layer-shell", "python3-gobject", "python3-cairo"]
+  post = ["bash {app}/extras/cs2/install.sh"]
+
+  [[group.items]]
+  id = "voiceforge"
+  label = "voiceforge (voice changer + soundboard)"
+  desc = "Virtual microphone with live voice effects and a soundboard – pick “VoiceForge Microphone” in Discord, CS2, OBS"
+  default = false
+  dnf = ["python3-numpy", "pipewire-utils", "pulseaudio-utils"]
+  post = ["bash {app}/extras/voice/install.sh"]
+
+  [[group.items]]
+  id = "steamtune"
+  label = "steamtune (Steam shader-cache helper)"
+  desc = "Why Steam downloads GBs before a game · cache size limit per drive · move the cache to another drive · auto-update window"
+  default = false
+  post = ["bash {app}/extras/steam/install.sh"]
+
+# Packages offered for clean-up – only shown when installed.
+# default = true means pre-selected.
+[[remove]]
+pkg = "dunst"
+desc = "Second notification daemon, clashes with mako"
+default = true
+
+[[remove]]
+pkg = "wofi"
+desc = "Launcher – replaced by Rofi"
+default = true
+
+[[remove]]
+pkg = "azote"
+desc = "Wallpaper tool – hyprforge does this"
+default = true
+
+[[remove]]
+pkg = "nwg-look"
+desc = "GTK theme tool – hyprforge does this"
+default = true
+
+[[remove]]
+pkg = "kanshi"
+desc = "Monitor profiles – can override hyprforge display settings"
+default = true
+
+[[remove]]
+pkg = "foot"
+desc = "Terminal – only remove once kitty/Alacritty works"
+default = false
+
+[[remove]]
+pkg = "abrt-desktop"
+desc = "Crash reporter with pop-ups"
+default = false

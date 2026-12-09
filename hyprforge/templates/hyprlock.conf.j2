@@ -1,0 +1,110 @@
+# {{ mark }} – delete this line to take the file over yourself
+# Lock screen in your theme: blurred wallpaper, clock, date, the theme's ASCII art.
+{% set r = s.look.radius %}
+{% set wired = layout == "wired" %}
+{% set fail = c.red %}
+
+general {
+    hide_cursor = true
+    ignore_empty_input = true
+    compositor_fade = true
+    fail_timeout = 1500
+}
+
+animations {
+    enabled = true
+    bezier = ease, 0.23, 1, 0.32, 1
+    animation = fadeIn, 1, 4, ease
+    animation = fadeOut, 1, 3, ease
+    animation = inputFieldDots, 1, 2, ease
+}
+
+background {
+    monitor =
+{% if lock_wall %}
+    path = {{ lock_wall }}
+    blur_passes = 3
+    blur_size = 8
+    brightness = {{ "0.55" if dark else "0.8" }}
+    vibrancy = 0.2
+{% else %}
+    path =
+{% endif %}
+    color = rgba({{ hx(c.base) }}ff)
+}
+
+# the theme's ASCII art above the clock
+label {
+    monitor =
+    text = cmd[update:0] cat {{ gen_dir }}/lock-art.txt
+    text_align = center
+    color = rgba({{ hx(c.accent) }}cc)
+    font_size = 9
+    font_family = {{ font }}
+    position = 0, 300
+    halign = center
+    valign = center
+}
+
+label {
+    monitor =
+    text = $TIME
+    color = rgba({{ hx(c.text) }}ff)
+    font_size = 88
+    font_family = {{ font }}
+    position = 0, 120
+    halign = center
+    valign = center
+}
+
+label {
+    monitor =
+    text = cmd[update:60000] date +"{{ "%A · %d %B %Y" }}"
+    color = rgba({{ hx(c.subtext) }}ff)
+    font_size = 18
+    font_family = {{ font }}
+    position = 0, 40
+    halign = center
+    valign = center
+}
+
+input-field {
+    monitor =
+    size = 360, 56
+    outline_thickness = {{ 2 if r < 4 else 3 }}
+    rounding = {{ -1 if r >= 10 else r * 2 }}
+    outer_color = rgba({{ hx(c.accent) }}ff) rgba({{ hx(c.accent2) }}ff) 45deg
+    inner_color = rgba({{ hx(c.base) }}cc)
+    font_color = rgba({{ hx(c.text) }}ff)
+    font_family = {{ font }}
+    check_color = rgba({{ hx(c.accent2) }}ff) rgba({{ hx(c.accent) }}ff) 120deg
+    fail_color = rgba({{ hx(fail) }}ff)
+    capslock_color = rgba({{ hx(c.yellow) }}ff)
+    fade_on_empty = false
+    dots_center = true
+    dots_size = 0.25
+    dots_spacing = 0.3
+{% if wired %}
+    dots_text_format = *
+    placeholder_text = > password_
+    fail_text = [ access denied ($ATTEMPTS) ]
+{% else %}
+    placeholder_text = <i>Password …</i>
+    fail_text = <i>$FAIL ($ATTEMPTS)</i>
+{% endif %}
+    check_text = …
+    position = 0, -60
+    halign = center
+    valign = center
+}
+
+label {
+    monitor =
+    text = cmd[update:0] echo "$USER@$(hostname)"
+    color = rgba({{ hx(c.overlay) }}ff)
+    font_size = 12
+    font_family = {{ font }}
+    position = 0, 30
+    halign = center
+    valign = bottom
+}

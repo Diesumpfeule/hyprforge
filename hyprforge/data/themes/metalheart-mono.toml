@@ -1,0 +1,29 @@
+label = "Metalheart Mono (chrome, black & white)"
+dark = true
+ansi = ["#16161a", "#a8323a", "#b4b4bc", "#d0d0d6", "#8c8c98", "#c0c0c8", "#a0a0aa", "#c8c8d0", "#3a3a42", "#c8464e", "#cfcfd6", "#ececf2", "#a8a8b4", "#dadae0", "#bcbcc6", "#f4f4f8"]
+
+[colors]
+crust = "#030304"
+mantle = "#070709"
+base = "#0b0b0e"
+surface = "#16161a"
+surface2 = "#26262c"
+overlay = "#505058"
+text = "#dcdce2"
+subtext = "#9a9aa4"
+accent = "#f0f0f6"
+accent2 = "#6a6a74"
+red = "#a8323a"
+green = "#b4b4bc"
+yellow = "#d0d0d6"
+orange = "#a8a8b0"
+blue = "#8c8c98"
+magenta = "#c0c0c8"
+cyan = "#a0a0aa"
+
+[style]
+radius = 2
+wallpaper = "metalheart"
+layout = "metalheart"
+ascii = "metalheart"
+boot = "ascii"

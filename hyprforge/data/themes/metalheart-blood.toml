@@ -1,0 +1,29 @@
+label = "Metalheart Blood (chrome, blood red)"
+dark = true
+ansi = ["#16161c", "#c8102e", "#7fa890", "#ccaa00", "#5a86c8", "#a8406e", "#6aa8b8", "#b8b8c2", "#3a3a44", "#ff2a44", "#9cc4ac", "#e6c21a", "#7aa2e0", "#c8608e", "#8cc8d6", "#f0f0f5"]
+
+[colors]
+crust = "#040406"
+mantle = "#08080c"
+base = "#0c0c11"
+surface = "#17171d"
+surface2 = "#26262e"
+overlay = "#4c4c57"
+text = "#d4d4dc"
+subtext = "#9494a0"
+accent = "#d0102e"
+accent2 = "#5e0814"
+red = "#ff2a44"
+green = "#7fa890"
+yellow = "#ccaa00"
+orange = "#d0662a"
+blue = "#5a86c8"
+magenta = "#a8406e"
+cyan = "#6aa8b8"
+
+[style]
+radius = 2
+wallpaper = "metalheart"
+layout = "metalheart"
+ascii = "metalheart"
+boot = "ascii"

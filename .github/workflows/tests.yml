@@ -1,0 +1,32 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    # No root, no Hyprland, no real HOME – every test uses a throw-away directory.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install jinja2 pillow textual numpy
+      - name: Lua (runs every generated hyprland.lua against the Hyprland API stand-in)
+        run: sudo apt-get install -y --no-install-recommends lua5.4
+      - name: syntax
+        run: |
+          python -m compileall -q hyprforge tests
+          bash -n install.sh
+          for f in hyprforge/gui/static/*.js; do node --check "$f"; done
+      - name: lint (undefined names, unused imports)
+        run: python tests/lint.py hyprforge tests extras
+      - name: unit tests
+        run: python -m unittest discover -s tests -v

@@ -1,0 +1,29 @@
+label = "Metalheart Green (chrome, Type O green)"
+dark = true
+ansi = ["#151917", "#b8343c", "#3fbf5f", "#a9bf4f", "#4f9f7a", "#8f5a8f", "#5fbfaa", "#b4c4b8", "#323c36", "#c9474f", "#5fd77a", "#bccf5f", "#5fb08a", "#a06aa0", "#6fcfb8", "#e2ece4"]
+
+[colors]
+crust = "#030504"
+mantle = "#070908"
+base = "#0b0d0c"
+surface = "#151917"
+surface2 = "#232a26"
+overlay = "#4a554e"
+text = "#d0dad2"
+subtext = "#91a196"
+accent = "#3fbf5f"
+accent2 = "#1f7f3a"
+red = "#b8343c"
+green = "#5fd77a"
+yellow = "#a9bf4f"
+orange = "#bf8a3f"
+blue = "#4f9f7a"
+magenta = "#8f5a8f"
+cyan = "#5fbfaa"
+
+[style]
+radius = 2
+wallpaper = "metalheart"
+layout = "metalheart"
+ascii = "metalheart"
+boot = "ascii"
