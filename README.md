@@ -114,16 +114,20 @@ needs **Hyprland 0.57 or newer** (its Lua config); `hyprforge doctor` tells you 
 
 ### Switching from swayforge
 
-On swayforge, *Settings → System & files → Switch to Hyprland* (or `swayforge switch-hyprland`) does
+On swayforge, *Settings → About & updates → Switch to Hyprland* (or `swayforge switch-hyprland`) does
 everything in one go:
 
 1. installs Hyprland (COPR above) and hyprforge from GitHub;
 2. takes your settings, own themes, layouts, notes and app selection along, and translates the
    shortcuts, window rules and autostarts in `~/.config/sway/custom.conf` into
-   `~/.config/hypr/custom.lua` (`hyprforge migrate-swayforge` does the same by hand);
+   `~/.config/hypr/custom.lua` (`hyprforge migrate-swayforge` does the same by hand). Your own
+   Waybar, Rofi, kitty, Alacritty, GTK and zsh files keep your additions and include hyprforge's
+   files instead of swayforge's;
 3. makes the login screen start Hyprland;
-4. after your **first successful Hyprland login** it removes Sway (sway, swaybg, swayidle, swaylock,
-   SwayFX, the Sway portal …) – never anything Hyprland or your apps need, and only after a dry run.
+4. after your **first successful Hyprland login** a terminal opens and removes Sway (sway, SwayFX,
+   swaybg, swayidle, swaylock, the Sway portal …) after a dry run that stops if anything else would go
+   with it. Your Sway and swayforge configs are packed into one archive in
+   `~/.local/share/hyprforge/backups/` first, then swayforge itself is removed.
 
 If Hyprland doesn't come up, nothing is removed: pick *Sway* at the login screen and you're back.
 

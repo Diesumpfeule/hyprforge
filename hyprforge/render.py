@@ -1235,7 +1235,8 @@ def fix_screenshare(force: bool = False) -> None:
         old = SCREENSHARE_STAMP.read_text().strip()
     except OSError:
         old = ""
-    if (force or sha != old) and have("systemctl"):
+    # only inside Hyprland: elsewhere (say, still in Sway while switching) Hyprland's portal can't run
+    if (force or sha != old) and have("systemctl") and compositor.running():
         run(["systemctl", "--user", "restart", "xdg-desktop-portal-hyprland", "xdg-desktop-portal"], timeout=20)
         try:
             SCREENSHARE_STAMP.parent.mkdir(parents=True, exist_ok=True)
@@ -1418,8 +1419,9 @@ def session(s: dict | None = None) -> None:
     _step("screen sharing", fix_screenshare)
     _step("primary output", set_primary_output, s)
     _step("sounds", apply_sounds, s, ctx)
-    from . import backup
+    from . import backup, migrate
     _step("backup", backup.auto_run, s)
+    _step("switch from Sway", migrate.offer_finish_switch, s)
 
 
 def set_primary_output(s: dict) -> None:
